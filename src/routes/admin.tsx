@@ -240,12 +240,12 @@ function Admin() {
       </div>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto bg-card sm:max-w-2xl">
-          <DialogHeader>
+        <DialogContent className="flex max-h-[85vh] flex-col gap-0 overflow-hidden bg-card p-0 sm:max-w-2xl">
+          <DialogHeader className="shrink-0 border-b border-border/60 px-6 py-4">
             <DialogTitle>{editing?.id ? "Editar artigo" : "Novo artigo"}</DialogTitle>
           </DialogHeader>
           {editing && (
-            <div className="space-y-4">
+            <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
               <div className="space-y-2">
                 <Label>Título</Label>
                 <Input
@@ -302,7 +302,7 @@ function Admin() {
               </div>
             </div>
           )}
-          <DialogFooter>
+          <DialogFooter className="shrink-0 border-t border-border/60 px-6 py-4">
             <Button variant="outline" onClick={() => setEditing(null)}>
               Cancelar
             </Button>

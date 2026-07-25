@@ -1,20 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteLayout } from "@/components/SiteLayout";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/animations/Reveal";
-import { PostContent } from "@/components/PostContent";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/blog/")({
   head: () => ({
@@ -40,7 +32,6 @@ type Post = {
   title: string;
   slug: string;
   excerpt: string | null;
-  content: string;
   cover_image_url: string | null;
   category: string | null;
   created_at: string;
@@ -55,13 +46,12 @@ function formatDate(d: string) {
 }
 
 function Blog() {
-  const [active, setActive] = useState<Post | null>(null);
   const { data: posts, isLoading } = useQuery({
     queryKey: ["blog-posts"],
     queryFn: async () => {
       const { data } = await supabase
         .from("blog_posts")
-        .select("id, title, slug, excerpt, content, cover_image_url, category, created_at")
+        .select("id, title, slug, excerpt, cover_image_url, category, created_at")
         .eq("published", true)
         .order("created_at", { ascending: false });
       return (data ?? []) as Post[];
@@ -107,12 +97,10 @@ function Blog() {
                       <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
                         <span>{formatDate(p.created_at)}</span>
                       </div>
-                      <Button
-                        className="mt-4 w-full"
-                        variant="outline"
-                        onClick={() => setActive(p)}
-                      >
-                        Saber mais <ArrowRight className="ml-1 h-4 w-4" />
+                      <Button asChild className="mt-4 w-full" variant="outline">
+                        <Link to="/blog/$slug" params={{ slug: p.slug }}>
+                          Saber mais <ArrowRight className="ml-1 h-4 w-4" />
+                        </Link>
                       </Button>
                     </div>
                   </Card>
@@ -124,39 +112,6 @@ function Blog() {
           )}
         </div>
       </section>
-
-      <Dialog open={!!active} onOpenChange={(o) => !o && setActive(null)}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto bg-card sm:max-w-3xl">
-          <DialogHeader>
-            {active?.category && (
-              <span className="text-xs font-medium uppercase tracking-widest text-gold">
-                {active.category}
-              </span>
-            )}
-            <DialogTitle className="text-3xl font-semibold leading-tight">
-              {active?.title}
-            </DialogTitle>
-          </DialogHeader>
-          {active && (
-            <div className="mt-2">
-              <p className="text-sm text-muted-foreground">{formatDate(active.created_at)}</p>
-              {active.cover_image_url && (
-                <img
-                  src={active.cover_image_url}
-                  alt={active.title}
-                  className="mt-4 w-full rounded-2xl border border-border/60 object-cover"
-                />
-              )}
-              {active.excerpt && (
-                <p className="mt-6 text-xl leading-relaxed text-cream/90">{active.excerpt}</p>
-              )}
-              <div className="mt-6">
-                <PostContent content={active.content} />
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
     </SiteLayout>
   );
 }
