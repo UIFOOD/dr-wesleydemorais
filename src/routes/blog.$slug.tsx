@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { authorRef, breadcrumb, jsonLd, noIndexHead, seoMeta, SITE_URL } from "@/lib/seo";
 import { ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteLayout } from "@/components/SiteLayout";
@@ -8,12 +8,49 @@ import { PostContent } from "@/components/PostContent";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/blog/$slug")({
-  head: () => ({
-    meta: [
-      { title: `Artigo | Dr. Weslley Demorais` },
-      { property: "og:title", content: `Artigo | Dr. Weslley Demorais` },
-    ],
-  }),
+  loader: async ({ params }) => {
+    const { data, error } = await supabase
+      .from("blog_posts")
+      .select("*")
+      .eq("slug", params.slug)
+      .eq("published", true)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+  head: ({ loaderData: post, params }) => {
+    if (!post) return noIndexHead("Artigo não encontrado | Dr. Weslley Demorais");
+    const path = `/blog/${params.slug}`;
+    const description = post.excerpt || `${post.title} — artigo do Dr. Weslley Demorais.`;
+    return {
+      ...seoMeta({
+        path,
+        title: `${post.title} | Dr. Weslley Demorais`,
+        description,
+        image: post.cover_image_url ?? undefined,
+        type: "article",
+      }),
+      scripts: [
+        jsonLd({
+          "@type": "BlogPosting",
+          headline: post.title,
+          description,
+          image: post.cover_image_url ?? undefined,
+          datePublished: post.created_at,
+          dateModified: post.updated_at,
+          articleSection: post.category ?? undefined,
+          inLanguage: "pt-BR",
+          mainEntityOfPage: `${SITE_URL}${path}`,
+          author: authorRef,
+          publisher: authorRef,
+        }),
+        breadcrumb([
+          { name: "Blog", path: "/blog" },
+          { name: post.title, path },
+        ]),
+      ],
+    };
+  },
   component: BlogPost,
 });
 
@@ -26,20 +63,7 @@ function formatDate(d: string) {
 }
 
 function BlogPost() {
-  const { slug } = Route.useParams();
-  const { data: post, isLoading } = useQuery({
-    queryKey: ["blog-post", slug],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("blog_posts")
-        .select("*")
-        .eq("slug", slug)
-        .eq("published", true)
-        .maybeSingle();
-      if (error) throw error;
-      return data;
-    },
-  });
+  const post = Route.useLoaderData();
 
   return (
     <SiteLayout>
@@ -50,9 +74,7 @@ function BlogPost() {
           </Link>
         </Button>
 
-        {isLoading ? (
-          <p className="text-muted-foreground">Carregando...</p>
-        ) : !post ? (
+        {!post ? (
           <div className="py-10 text-center">
             <h1 className="text-3xl font-semibold">Artigo não encontrado</h1>
             <p className="mt-3 text-muted-foreground">

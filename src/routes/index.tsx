@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
+import { WA_AGENDAR } from "@/lib/contact";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { ArrowRight, Brain, GraduationCap, HeartHandshake, Users } from "lucide-react";
@@ -14,6 +16,13 @@ import heroAsset from "@/assets/header-hero.png.asset.json";
 import mobileHeroAsset from "@/assets/mobile-hero.png.asset.json";
 
 export const Route = createFileRoute("/")({
+  head: () =>
+    pageHead({
+      path: "/",
+      title: "Psicoterapeuta em Belo Horizonte | Dr. Weslley Demorais",
+      description:
+        "Psicoterapeuta PhD em Psiquiatria e Saúde Mental e Doutor em Neurociências. Atendimento a crianças e adultos, autismo e TDAH. Consultas presenciais em Belo Horizonte e on-line.",
+    }),
   component: Index,
 });
 
@@ -107,7 +116,7 @@ Consultas on-line e presenciais em Belo Horizonte
             >
               <Button asChild size="lg">
                 <a
-  href="https://wa.me/message/LXHVU57LB7XLG1"
+  href={WA_AGENDAR}
   target="_blank"
   rel="noopener noreferrer"
   className="inline-flex items-center"

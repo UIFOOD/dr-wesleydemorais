@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { BookOpen, CheckCircle2, GraduationCap, PlayCircle } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { PageHero } from "@/components/PageHero";
@@ -7,21 +8,13 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/cursos")({
-  head: () => ({
-    meta: [
-      { title: "Cursos | Dr. Weslley Demorais" },
-      {
-        name: "description",
-        content:
-          "Cursos e formações do Dr. Weslley Demorais em saúde mental, autismo, TDAH e protocolos padrão-ouro para profissionais e famílias.",
-      },
-      { property: "og:title", content: "Cursos | Dr. Weslley Demorais" },
-      {
-        property: "og:description",
-        content: "Formações com técnicas e protocolos padrão-ouro em saúde mental.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      path: "/cursos",
+      title: "Cursos | Dr. Weslley Demorais",
+      description:
+        "Cursos e formações do Dr. Weslley Demorais em saúde mental, autismo, TDAH e protocolos padrão-ouro para profissionais e famílias.",
+    }),
   component: Cursos,
 });
 

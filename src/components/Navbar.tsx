@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
+import { WA_AGENDAR } from "@/lib/contact";
 import { Menu } from "lucide-react";
 
 import {
@@ -20,9 +21,6 @@ const links = [
   { to: "/blog", label: "Blog" },
   { to: "/contato", label: "Contato" },
 ] as const;
-
-const whatsapp =
-  "https://wa.me/message/LXHVU57LB7XLG1";
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
@@ -71,7 +69,7 @@ export function Navbar() {
 
           {/* WHATSAPP DESKTOP */}
           <a
-            href={whatsapp}
+            href={WA_AGENDAR}
             target="_blank"
             rel="noopener noreferrer"
             className="
@@ -147,7 +145,7 @@ export function Navbar() {
 
                 {/* WHATSAPP MOBILE */}
                 <a
-                  href={whatsapp}
+                  href={WA_AGENDAR}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setOpen(false)}

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { useState } from "react";
 import { Mail, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
@@ -12,21 +13,13 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/newsletter")({
-  head: () => ({
-    meta: [
-      { title: "Newsletter | Dr. Weslley Demorais" },
-      {
-        name: "description",
-        content:
-          "Receba conteúdos exclusivos sobre saúde mental, psiquiatria e desenvolvimento diretamente no seu e-mail.",
-      },
-      { property: "og:title", content: "Newsletter | Dr. Weslley Demorais" },
-      {
-        property: "og:description",
-        content: "Conteúdos exclusivos sobre saúde mental no seu e-mail.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      path: "/newsletter",
+      title: "Newsletter | Dr. Weslley Demorais",
+      description:
+        "Receba conteúdos exclusivos sobre saúde mental, psiquiatria e desenvolvimento diretamente no seu e-mail.",
+    }),
   component: Newsletter,
 });
 

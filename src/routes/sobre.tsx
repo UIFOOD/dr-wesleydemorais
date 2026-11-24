@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { Award, Brain, GraduationCap, HeartHandshake, Instagram, Users } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { Reveal } from "@/components/animations/Reveal";
@@ -7,16 +8,13 @@ import BlurText from "@/components/animations/BlurText";
 import { Card } from "@/components/ui/card";
 
 export const Route = createFileRoute("/sobre")({
-  head: () => ({
-    meta: [
-      { title: "Sobre | Dr. Weslley Demorais" },
-      {
-        name: "description",
-        content:
-          "Doutor em neurociências e genética e PhD em Psiquiatria e Saúde Mental com formação na UCLA e na Universidade de Paris.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      path: "/sobre",
+      title: "Sobre | Dr. Weslley Demorais",
+      description:
+        "Doutor em neurociências e genética e PhD em Psiquiatria e Saúde Mental com formação na UCLA e na Universidade de Paris.",
+    }),
   component: Sobre,
 });
 

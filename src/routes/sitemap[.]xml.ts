@@ -1,43 +1,50 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
+import { supabase } from "@/integrations/supabase/client";
+import { pages, SITE_URL } from "@/lib/seo";
 
-const BASE_URL = "";
+type Entry = { loc: string; lastmod?: string; changefreq: string; priority: string };
 
-interface SitemapEntry {
-  path: string;
-  changefreq?: "weekly" | "monthly";
-  priority?: string;
-}
+const toXml = (e: Entry) =>
+  [
+    "  <url>",
+    `    <loc>${e.loc}</loc>`,
+    e.lastmod ? `    <lastmod>${e.lastmod}</lastmod>` : null,
+    `    <changefreq>${e.changefreq}</changefreq>`,
+    `    <priority>${e.priority}</priority>`,
+    "  </url>",
+  ]
+    .filter(Boolean)
+    .join("\n");
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const entries: SitemapEntry[] = [
-          { path: "/", changefreq: "weekly", priority: "1.0" },
-          { path: "/sobre", changefreq: "monthly", priority: "0.8" },
-          { path: "/cursos", changefreq: "monthly", priority: "0.8" },
-          { path: "/newsletter", changefreq: "monthly", priority: "0.6" },
-          { path: "/blog", changefreq: "weekly", priority: "0.9" },
-          { path: "/contato", changefreq: "monthly", priority: "0.7" },
-        ];
+        const { data: posts } = await supabase
+          .from("blog_posts")
+          .select("slug, updated_at")
+          .eq("published", true)
+          .order("updated_at", { ascending: false });
 
-        const urls = entries.map((e) =>
-          [
-            `  <url>`,
-            `    <loc>${BASE_URL}${e.path}</loc>`,
-            e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
-            e.priority ? `    <priority>${e.priority}</priority>` : null,
-            `  </url>`,
-          ]
-            .filter(Boolean)
-            .join("\n"),
-        );
+        const entries: Entry[] = [
+          ...pages.map((p) => ({
+            loc: `${SITE_URL}${p.path}`,
+            changefreq: p.changefreq,
+            priority: p.priority,
+          })),
+          ...(posts ?? []).map((p) => ({
+            loc: `${SITE_URL}/blog/${encodeURIComponent(p.slug)}`,
+            lastmod: p.updated_at.slice(0, 10),
+            changefreq: "monthly",
+            priority: "0.7",
+          })),
+        ];
 
         const xml = [
           `<?xml version="1.0" encoding="UTF-8"?>`,
           `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
-          ...urls,
+          ...entries.map(toXml),
           `</urlset>`,
         ].join("\n");
 

@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
+import { waLink } from "@/lib/contact";
 import { useState } from "react";
 import {
   CheckCircle2,
@@ -20,6 +22,13 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/contato")({
+  head: () =>
+    pageHead({
+      path: "/contato",
+      title: "Contato e Agendamento | Dr. Weslley Demorais — Belo Horizonte",
+      description:
+        "Agende sua consulta presencial em Belo Horizonte (Santa Efigênia) ou por teleconsulta. Fale pelo WhatsApp (31) 99241-5081 ou pelo formulário.",
+    }),
   component: Contato,
 });
 
@@ -62,8 +71,17 @@ function Contato() {
     setDone(true);
     toast.success("Redirecionando para WhatsApp...");
 
-    window.location.href =
-      "https://wa.me/message/LXHVU57LB7XLG1";
+    window.location.href = waLink(
+      [
+        "Olá! Vim pelo site do Dr. Weslley Demorais.",
+        `Nome: ${form.name}`,
+        form.phone && `Telefone: ${form.phone}`,
+        form.subject && `Assunto: ${form.subject}`,
+        `Mensagem: ${form.message}`,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    );
   };
 
   return (

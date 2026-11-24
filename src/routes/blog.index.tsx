@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,21 +10,13 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/blog/")({
-  head: () => ({
-    meta: [
-      { title: "Blog | Dr. Weslley Demorais" },
-      {
-        name: "description",
-        content:
-          "Artigos sobre saúde mental, psiquiatria, autismo, TDAH e desenvolvimento escritos pelo Dr. Weslley Demorais.",
-      },
-      { property: "og:title", content: "Blog | Dr. Weslley Demorais" },
-      {
-        property: "og:description",
-        content: "Artigos sobre saúde mental e psiquiatria.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      path: "/blog",
+      title: "Blog | Dr. Weslley Demorais",
+      description:
+        "Artigos sobre saúde mental, psiquiatria, autismo, TDAH e desenvolvimento escritos pelo Dr. Weslley Demorais.",
+    }),
   component: Blog,
 });
 

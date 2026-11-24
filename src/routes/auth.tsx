@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { noIndexHead } from "@/lib/seo";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -13,6 +14,8 @@ import { Label } from "@/components/ui/label";
 
 
 export const Route = createFileRoute("/auth")({
+  head: () =>
+    noIndexHead("Acesso restrito | Dr. Weslley Demorais"),
   component: Auth,
 });
 
